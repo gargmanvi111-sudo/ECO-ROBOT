@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SGX Eco-Robot Prototype</title>
+    <style>
+        :root { --sgx-green: #006837; --bg: #f0f2f5; --text: #333; }
+        body { font-family: 'Arial', sans-serif; background: #222; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        #phone { width: 360px; height: 740px; background: white; border-radius: 40px; border: 12px solid #333; overflow: hidden; display: flex; flex-direction: column; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        #header { background: var(--sgx-green); color: white; padding: 25px 15px 15px; text-align: center; font-weight: bold; font-size: 18px; }
+        #chat-box { flex: 1; padding: 15px; overflow-y: auto; background: var(--bg); display: flex; flex-direction: column; gap: 10px; }
+        .msg { padding: 12px; border-radius: 15px; font-size: 13px; max-width: 85%; line-height: 1.5; }
+        .bot { background: white; color: var(--text); align-self: flex-start; border: 1px solid #ddd; border-bottom-left-radius: 2px; }
+        .user { background: var(--sgx-green); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+        #controls { padding: 15px; background: white; border-top: 1px solid #ddd; height: 280px; overflow-y: auto; }
+        .slider-group { margin-bottom: 12px; }
+        label { font-size: 11px; font-weight: bold; color: #666; display: block; margin-bottom: 4px; }
+        input[type=range] { width: 100%; accent-color: var(--sgx-green); cursor: pointer; }
+        button { width: 100%; background: var(--sgx-green); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 5px; }
+        .stock-card { background: #fff; border-left: 4px solid var(--sgx-green); padding: 8px; margin-top: 8px; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+
+<div id="phone">
+    <div id="header">SGX Sustain Invest</div>
+    <div id="chat-box" id="chatBox">
+        <div class="msg bot">Hello! I'm your <b>Eco-Robot</b>. 🤖<br><br>Adjust the sliders to tell me what you prioritize. I'll search SGX data to find your best matches!</div>
+    </div>
+    
+    <div id="controls">
+        <div class="slider-group">
+            <label>Environment (Carbon/Renewables)</label>
+            <input type="range" id="env" min="0" max="100" value="50">
+        </div>
+        <div class="slider-group">
+            <label>Social (Diversity/Employee Care)</label>
+            <input type="range" id="soc" min="0" max="100" value="50">
+        </div>
+        <div class="slider-group">
+            <label>Governance (Transparency/Ethics)</label>
+            <input type="range" id="gov" min="0" max="100" value="50">
+        </div>
+        <div class="slider-group">
+            <label>Yield (Financial Returns Focus)</label>
+            <input type="range" id="yield" min="0" max="100" value="50">
+        </div>
+        <button onclick="analyzeESG()">Generate ESG Strategy</button>
+    </div>
+</div>
+
+<script>
+    const stockData = [
+        { name: "Sembcorp Industries", code: "U96", category: "env", desc: "A leader in renewable energy. Perfect for your high Environmental priority.", qty: 50 },
+        { name: "Lion-OCBC Low Carbon ETF", code: "ESG", category: "env", desc: "Tracks 40 low-carbon leaders. Great for diversified environmental impact.", qty: 100 },
+        { name: "DBS Group", code: "D05", category: "gov", desc: "Strong governance and leader in Sustainable Finance (Green Loans).", qty: 10 },
+        { name: "SBS Transit", code: "S61", category: "soc", desc: "Key driver of sustainable urban mobility and social connectivity.", qty: 200 },
+        { name: "UOB APAC Green REIT ETF", code: "GRN", category: "yield", desc: "High yield from eco-certified properties across Asia.", qty: 150 }
+    ];
+
+    function analyzeESG() {
+        const chat = document.getElementById('chat-box');
+        const e = document.getElementById('env').value;
+        const s = document.getElementById('soc').value;
+        const g = document.getElementById('gov').value;
+        const y = document.getElementById('yield').value;
+
+        // User message
+        let userMsg = document.createElement('div');
+        userMsg.className = 'msg user';
+        userMsg.innerHTML = `Priorities: E:${e}% S:${s}% G:${g}% Yield:${y}%`;
+        chat.appendChild(userMsg);
+
+        setTimeout(() => {
+            let botMsg = document.createElement('div');
+            botMsg.className = 'msg bot';
+            
+            // Logic to pick stock based on highest slider
+            let topVal = Math.max(e, s, g, y);
+            let recommendation = "";
+            let selected = {};
+
+            if (topVal == e) selected = stockData[0];
+            else if (topVal == s) selected = stockData[3];
+            else if (topVal == g) selected = stockData[2];
+            else selected = stockData[4];
+
+            botMsg.innerHTML = `Based on your focus, I recommend:
+                <div class="stock-card">
+                    <b>${selected.name} (${selected.code})</b><br>
+                    <i>Recommended: ${selected.qty} Units</i><br>
+                    <small>${selected.desc}</small>
+                </div>
+                <br>This stock helps bridge the "Action Gap" by aligning your wallet with your values!`;
+            
+            chat.appendChild(botMsg);
+            chat.scrollTop = chat.scrollHeight;
+        }, 600);
+    }
+</script>
+
+</body>
+</html>
